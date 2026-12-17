@@ -1,6 +1,7 @@
 import { isMac } from '@/shared/lib/platform'
 import { Button as Action } from '@base-ui/react/button'
 import { Toggle } from '@base-ui/react/toggle'
+import { ordering } from '../model/dictionary'
 import { useDictionary } from '../hooks/useDictionary'
 import { parts, partNames } from '@/entities/library/model/parts'
 import {
@@ -31,24 +32,9 @@ interface DictionaryProps {
 }
 
 export function Dictionary({ library, title, cards, changeView, open, bookmark, add }: DictionaryProps) {
-  const {
-    mode,
-    setMode,
-    query,
-    search,
-    filter,
-    filterBy,
-    order,
-    sortBy,
-    input,
-    matched,
-    visible,
-    clear,
-    ordering,
-    part,
-    setPart,
-    display,
-  } = useDictionary(cards)
+  const { options, change, input, matched, visible, clear, display } = useDictionary(cards)
+  const { mode, query, filter, order, part } = options
+  const search = (query: string) => change({ query })
   return (
     <>
       <header className="heading">
@@ -93,7 +79,11 @@ export function Dictionary({ library, title, cards, changeView, open, bookmark, 
             }
           />
           <DropdownMenu.Content>
-            <DropdownMenu.ChoiceGroup label="Часть речи" value={part} onValueChange={setPart}>
+            <DropdownMenu.ChoiceGroup
+              label="Часть речи"
+              value={part}
+              onValueChange={(part) => change({ part })}
+            >
               <DropdownMenu.Choice value="all">Все части речи</DropdownMenu.Choice>
               {parts.map((p) => (
                 <DropdownMenu.Choice key={p} value={p}>
@@ -101,7 +91,11 @@ export function Dictionary({ library, title, cards, changeView, open, bookmark, 
                 </DropdownMenu.Choice>
               ))}
             </DropdownMenu.ChoiceGroup>
-            <DropdownMenu.ChoiceGroup label="Уровень JLPT" value={filter} onValueChange={filterBy}>
+            <DropdownMenu.ChoiceGroup
+              label="Уровень JLPT"
+              value={filter}
+              onValueChange={(filter) => change({ filter })}
+            >
               <DropdownMenu.Choice value="all">Все уровни</DropdownMenu.Choice>
               {levels.map((l) => (
                 <DropdownMenu.Choice key={l} value={l}>
@@ -122,7 +116,7 @@ export function Dictionary({ library, title, cards, changeView, open, bookmark, 
             }
           />
           <DropdownMenu.Content>
-            <DropdownMenu.ChoiceGroup value={order} onValueChange={sortBy}>
+            <DropdownMenu.ChoiceGroup value={order} onValueChange={(order) => change({ order })}>
               {ordering.map((o) => (
                 <DropdownMenu.Choice key={o} value={o}>
                   {o}
@@ -133,7 +127,7 @@ export function Dictionary({ library, title, cards, changeView, open, bookmark, 
         </DropdownMenu.Root>
       </div>
       <div className="tabs">
-        <Modes mode={mode} select={setMode} cards={matched} />
+        <Modes mode={mode} select={(mode) => change({ mode })} cards={matched} />
         <div className="views">
           <Toggle
             aria-label="Сетка"

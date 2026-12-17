@@ -1,50 +1,37 @@
 import { useState, useRef } from 'react'
 import { useWindowEvent } from '@siberiacancode/reactuse'
-import type { Card, Mode } from '@/entities/library/model/model'
-import { dictionaryRows, ordering } from '../model/dictionary'
+import type { Card } from '@/entities/library/model/model'
+import { defaultOptions, dictionaryRows } from '../model/dictionary'
 import { supplement } from '@/entities/library/model/study'
 import { useReference } from '@/entities/library/hooks/useReadings'
 
-export function useDictionary(cards: Card[]) {
-  const [mode, setMode] = useState<Mode>('all')
-  const [part, setPart] = useState('all')
-  const [query, search] = useState('')
-  const [filter, filterBy] = useState('all')
-  const [order, sortBy] = useState(ordering[0])
+function useSearchShortcut() {
   const input = useRef<HTMLInputElement>(null)
-  useWindowEvent('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.code === 'KeyK' && !document.querySelector('[role=dialog]')) {
-      e.preventDefault()
-      input.current?.select()
-    }
+  useWindowEvent('keydown', (event) => {
+    if (!(event.metaKey || event.ctrlKey) || event.code !== 'KeyK') return
+    if (document.querySelector('[role=dialog]')) return
+    event.preventDefault()
+    input.current?.select()
   })
-  const data = useReference()
-  const { matched, visible } = dictionaryRows(cards, data, { mode, query, filter, order, part })
+  return input
+}
 
-  function clear() {
-    search('')
-    filterBy('all')
-    setMode('all')
-    setPart('all')
-    sortBy(ordering[0])
+export function useDictionary(cards: Card[]) {
+  const [options, setOptions] = useState(defaultOptions)
+  const input = useSearchShortcut()
+  const data = useReference()
+  const rows = dictionaryRows(cards, data, options)
+
+  function change(patch: Partial<typeof options>) {
+    setOptions((current) => ({ ...current, ...patch }))
   }
 
   return {
-    mode,
-    setMode,
-    query,
-    search,
-    filter,
-    filterBy,
-    order,
-    sortBy,
+    options,
+    change,
     input,
-    matched,
-    visible,
-    clear,
-    ordering,
-    part,
-    setPart,
+    ...rows,
+    clear: () => setOptions(defaultOptions),
     display: (card: Card) => supplement(data, card),
   }
 }

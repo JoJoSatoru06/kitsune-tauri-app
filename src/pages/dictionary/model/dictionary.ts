@@ -5,6 +5,14 @@ export const ordering = ['Сначала новые', 'Сначала стары
 
 type Options = { mode: Mode; query: string; filter: string; order: string; part: string }
 
+export const defaultOptions: Options = {
+  mode: 'all',
+  query: '',
+  filter: 'all',
+  order: ordering[0],
+  part: 'all',
+}
+
 function matchesPart(card: Card, data: Reference, part: string) {
   if (part === 'all') return true
   if (card.kind !== 'word') return false

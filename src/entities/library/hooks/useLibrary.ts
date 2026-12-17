@@ -1,24 +1,24 @@
 import { useState } from 'react'
-import { useInterval, useWindowEvent } from '@siberiacancode/reactuse'
 import { loadLibrary, saveLibrary, StorageConflict, storageKey, type Library } from '../model/model'
 
-function read() {
+function readSnapshot() {
   let raw: string | null = null
   try {
     raw = localStorage.getItem(storageKey)
-    return { raw, library: loadLibrary(raw) }
+    return { raw, library: loadLibrary(raw), error: '' }
   } catch {
-    return { raw, library: null }
+    return { raw, library: null, error: '' }
   }
 }
+
 export function useLibrary() {
-  const [snapshot, setSnapshot] = useState(read)
-  const [error, setError] = useState('')
-  function persist(next: Library) {
+  const [snapshot, setSnapshot] = useState(readSnapshot)
+  const setError = (error: string) => setSnapshot((previous) => ({ ...previous, error }))
+
+  function persist(library: Library) {
     try {
-      const raw = saveLibrary(localStorage, next, snapshot.raw)
-      setSnapshot({ raw, library: next })
-      setError('')
+      const raw = saveLibrary(localStorage, library, snapshot.raw)
+      setSnapshot({ raw, library, error: '' })
       return true
     } catch (reason) {
       setError(
@@ -29,12 +29,6 @@ export function useLibrary() {
       return false
     }
   }
-  return { ...snapshot, persist, error, dismiss: () => setError(''), reload: () => setSnapshot(read()) }
-}
-export function useClock() {
-  const [now, tick] = useState(Date.now)
-  const refresh = () => tick(Date.now())
-  useInterval(refresh, 10_000)
-  useWindowEvent('focus', refresh)
-  return now
+
+  return { ...snapshot, persist, dismiss: () => setError(''), reload: () => setSnapshot(readSnapshot()) }
 }

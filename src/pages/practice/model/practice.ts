@@ -22,7 +22,7 @@ export function startPractice(cards: Card[], random = Math.random) {
     const j = Math.floor(random() * (i + 1))
     ;[queue[i], queue[j]] = [queue[j], queue[i]]
   }
-  return { queue, index: 0 }
+  return { queue, index: 0, revealed: false }
 }
 
 export type PracticeSession = ReturnType<typeof startPractice>
@@ -40,6 +40,6 @@ export function gradePractice(session: PracticeSession, grade: Grade, now: numbe
   if (!current) return
   return {
     card: schedule(current, grade, now),
-    session: { ...session, index: session.index + 1 },
+    session: { ...session, index: session.index + 1, revealed: false },
   }
 }

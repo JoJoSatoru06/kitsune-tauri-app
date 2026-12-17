@@ -41,3 +41,5 @@ export const blank: Entry = {
   collection: '',
   moreExamples: [],
 }
+
+export type StringField = Exclude<keyof Entry, 'senseId' | 'moreExamples' | 'part' | 'kind'>

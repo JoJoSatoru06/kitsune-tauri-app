@@ -5,34 +5,27 @@ import { Details } from '@/features/study/ui/Details'
 import { NewCollection, Settings } from '@/widgets/settings/ui/Settings'
 
 export function WorkspaceDialogs({ workspace: w }: { workspace: Workspace }) {
-  const { modal, selected, library, action } = w
+  const { library, dialogs } = w
+  const { modal, details, editor, close } = dialogs
   return (
     <Dialog
       open={!!modal}
       onOpenChange={(visible) => {
-        if (!visible) w.close()
+        if (!visible) close()
       }}
     >
       {modal === 'settings' && <Settings library={library} change={w.persist} restore={w.restore} />}
       {modal === 'collection' && <NewCollection names={library.collections} create={w.create} />}
-      {action && (action.type === 'add' || action.type === 'edit') && (
-        <Editor
-          library={library}
-          card={selected}
-          seed={action.type === 'add' ? action.seed : undefined}
-          kind={action.type === 'add' ? action.kind : selected!.kind}
-          collection={w.collection}
-          save={w.save}
-          close={w.close}
-        />
+      {editor && (
+        <Editor library={library} {...editor} collection={w.route.collection} save={w.save} close={close} />
       )}
-      {action?.type === 'detail' && selected && (
+      {details && (
         <Details
           now={w.now}
-          card={selected}
-          edit={() => w.dialog({ type: 'edit', id: selected.id })}
-          remove={() => w.remove(selected)}
-          bookmark={() => w.bookmark(selected)}
+          card={details}
+          edit={() => dialogs.dialog({ type: 'edit', id: details.id })}
+          remove={() => w.remove(details)}
+          bookmark={() => w.actions.bookmark(details)}
         />
       )}
     </Dialog>

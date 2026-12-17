@@ -31,3 +31,15 @@ export function quizOptions(params: URLSearchParams, collections: string[]) {
   const filter = filters.find(({ value }) => value === params.get('filter'))?.value ?? fallback
   return { deck, personal, modes, mode, kinds, kind, count, filters, filter }
 }
+
+export type QuizOption = 'deck' | 'mode' | 'filter' | 'kind' | 'count'
+
+export function changeQuizOption(params: URLSearchParams, key: QuizOption, value: string) {
+  const next = new URLSearchParams(params)
+  if (key === 'deck') {
+    next.delete('filter')
+    next.delete('kind')
+  }
+  next.set(key, value)
+  return next
+}

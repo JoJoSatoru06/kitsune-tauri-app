@@ -3,7 +3,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { useTheme } from './hooks/useTheme'
 import { useLibrary } from '@/entities/library/hooks/useLibrary'
-import { collectionLink, useWorkspace, type Store } from '@/app/hooks/useWorkspace'
+import { collectionLink } from './hooks/useWorkspaceRoute'
+import { useWorkspace, type Store } from '@/app/hooks/useWorkspace'
 import { Button } from '@/shared/ui/button'
 import { UpdateNotice } from '@/features/updates/ui/UpdateNotice'
 import { Backup } from '@/features/backup/ui/Backup'
@@ -49,52 +50,54 @@ export default function App() {
 }
 function Workspace(store: Store) {
   const w = useWorkspace(store)
-  const { library, persist } = store
+  const { library, dialogs, actions, route } = w
   const dictionary = (
     <Dictionary
-      key={w.collection || String(w.favorite)}
+      key={route.collection || String(route.favorite)}
       library={library}
-      title={w.collection || (w.favorite ? 'Избранное' : 'Мой словарь')}
-      cards={w.filtered}
-      changeView={(view) => persist({ ...library, view })}
-      open={w.open}
-      bookmark={w.bookmark}
-      add={(mode) => w.add(mode === 'word' ? 'word' : 'kanji')}
+      title={route.collection || (route.favorite ? 'Избранное' : 'Мой словарь')}
+      cards={route.filtered}
+      changeView={actions.changeView}
+      open={dialogs.open}
+      bookmark={actions.bookmark}
+      add={(mode) => dialogs.add(mode === 'word' ? 'word' : 'kanji')}
     />
   )
   return (
-    <div className={'shell ' + (w.mobile ? 'mobile-open' : '')}>
+    <div className={'shell ' + (dialogs.mobile ? 'mobile-open' : '')}>
       <Sidebar
         library={library}
-        mobile={w.mobile}
-        setMobile={w.setMobile}
+        mobile={dialogs.mobile}
+        setMobile={dialogs.setMobile}
         due={w.due}
-        home={w.home}
-        collection={w.collection}
+        home={route.home}
+        collection={route.collection}
         collectionLink={collectionLink}
-        dialog={w.dialog}
+        dialog={dialogs.dialog}
       />
-      <main key={w.revision}>
+      <main key={route.revision}>
         <Routes>
           <Route path="/" element={dictionary} />
           <Route path="/favorites" element={dictionary} />
           <Route
             path="/collection"
-            element={library.collections.includes(w.collection) ? dictionary : <Navigate replace to="/" />}
+            element={
+              library.collections.includes(route.collection) ? dictionary : <Navigate replace to="/" />
+            }
           />
-          <Route path="/catalog" element={<Explore cards={library.cards} open={w.open} add={w.add} />} />
           <Route
-            path="/kana"
-            element={<Kana progress={library.kana} record={(kana) => persist({ ...library, kana })} />}
+            path="/catalog"
+            element={<Explore cards={library.cards} open={dialogs.open} add={dialogs.add} />}
           />
+          <Route path="/kana" element={<Kana progress={library.kana} record={actions.recordKana} />} />
           <Route
             path="/grammar/*"
-            element={<Grammar progress={library.grammar} record={w.answer('grammar')} />}
+            element={<Grammar progress={library.grammar} record={actions.answer('grammar')} />}
           />
-          <Route path="/quiz" element={<Quiz library={library} record={w.answer('quiz')} />} />
+          <Route path="/quiz" element={<Quiz library={library} record={actions.answer('quiz')} />} />
           <Route
             path="/practice"
-            element={<Practice cards={library.cards} now={w.now} update={w.update} home={w.home} />}
+            element={<Practice cards={library.cards} now={w.now} update={actions.update} home={route.home} />}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

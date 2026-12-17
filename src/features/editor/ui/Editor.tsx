@@ -6,7 +6,8 @@ import { Select } from '@/shared/ui/select'
 import { Sparkles, Plus, X } from 'lucide-react'
 import { levels } from '@/entities/library/model/model'
 import { parts, partNames, type Part } from '@/entities/library/model/parts'
-import { useEditor, type StringField, type EditorProps } from '../hooks/useEditor'
+import type { StringField } from '../model/form'
+import { useEditor, type EditorProps } from '../hooks/useEditor'
 import { Button } from '@/shared/ui/button'
 import { DialogContent, DialogTitle } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
@@ -77,7 +78,7 @@ export function Editor(props: EditorProps) {
                 key={reading}
                 lang="ja"
                 pressed={entry.reading === reading}
-                onPressedChange={() => c.pick(reading)}
+                onPressedChange={() => change('reading', reading)}
               >
                 {reading}
               </Toggle>

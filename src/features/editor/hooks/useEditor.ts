@@ -14,7 +14,7 @@ export type EditorProps = {
   save: (entry: Entry) => void
   close: () => void
 }
-export type StringField = Exclude<keyof Entry, 'senseId' | 'moreExamples' | 'part' | 'kind'>
+
 export function useEditor(props: EditorProps) {
   const { library, card, seed, kind, collection, save } = props
   const form = useForm<Entry>({
@@ -29,7 +29,7 @@ export function useEditor(props: EditorProps) {
   } = form
   const { fields: more, append, remove } = useFieldArray({ control, name: 'moreExamples' })
   const entry = useWatch({ control, compute: (values: Entry) => values })
-  const fields = useEditorFields(entry, props, form)
+  const fields = useEditorFields(entry, form, !!card, entry.kind === kind ? seed : undefined)
   const { suggestion } = fields
   const error =
     errors.text?.message ??

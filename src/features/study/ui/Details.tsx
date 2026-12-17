@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useStudy } from '../hooks/useStudy'
 import { StudyBody } from './Study'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -15,7 +16,7 @@ interface DetailsProps {
 }
 export function Details({ now, card, edit, remove, bookmark }: DetailsProps) {
   const study = useStudy(card, card)
-  const { confirm, setConfirm } = study
+  const [confirm, setConfirm] = useState(false)
   const isChar = card.kind === 'kanji'
   return (
     <DialogContent aria-describedby={undefined} className="details study-dialog sm:max-w-[590px]">

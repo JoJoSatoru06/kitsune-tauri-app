@@ -1,50 +1,45 @@
 import { useEffect, useState } from 'react'
-import { checkForUpdates, openChange } from '../api/github'
-import { nextNotice, type Notice } from '../model/updates'
-
-const releaseKey = 'kitsune.dismissed-release'
-const mergeKey = 'kitsune.dismissed-merge'
+import { openChange } from '../api/github'
+import { markSeen, pendingNotice } from '../api/notices'
+import type { Notice } from '../model/updates'
 
 export function useUpdates() {
-  const [notice, setNotice] = useState<Notice>()
-  const [failed, setFailed] = useState(false)
+  const [notice, setNotice] = useState<Notice & { failed?: boolean }>()
 
   useEffect(() => {
-    let active = true
     const controller = new AbortController()
     const { signal } = controller
     const timeout = window.setTimeout(() => controller.abort(), 8000)
-    async function check() {
-      const result = await checkForUpdates(signal)
-      if (active)
-        setNotice(nextNotice(result, localStorage.getItem(releaseKey), localStorage.getItem(mergeKey)))
-    }
-    void check()
+    void pendingNotice(signal)
+      .then((next) => {
+        if (!signal.aborted) setNotice(next)
+      })
       .catch(() => {
-        // Learning stays available offline and when storage is disabled.
+        // The app also works offline.
       })
       .finally(() => window.clearTimeout(timeout))
 
     return () => {
-      active = false
-      window.clearTimeout(timeout)
       controller.abort()
+      window.clearTimeout(timeout)
     }
   }, [])
 
   function dismiss() {
     if (!notice) return
     setNotice(undefined)
+    markSeen(notice)
+  }
+
+  async function open() {
+    if (!notice) return
     try {
-      localStorage.setItem(notice.pullNumber ? mergeKey : releaseKey, notice.id)
+      await openChange(notice)
+      dismiss()
     } catch {
-      // Hide the notice for this session if storage is unavailable.
+      setNotice((current) => current && { ...current, failed: true })
     }
   }
 
-  function open() {
-    if (notice) void openChange(notice).then(dismiss, () => setFailed(true))
-  }
-
-  return { notice, open, dismiss, failed }
+  return { notice, open, dismiss, failed: notice?.failed }
 }
