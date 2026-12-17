@@ -18,7 +18,7 @@ export function useWorkspaceRoute(cards: Card[]) {
 
   function showAdded(card: Card) {
     if (collection && card.collection !== collection) void navigate('/')
-    if (pathname !== '/catalog') resetPage()
+    if (pathname !== '/catalog' && pathname !== '/books') resetPage()
   }
 
   function reset() {

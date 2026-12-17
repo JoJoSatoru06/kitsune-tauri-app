@@ -149,3 +149,18 @@
 .catalog-name:hover strong {
   color: var(--red);
 }
+
+.explore .heading a {
+  text-decoration: none;
+}
+
+@media (width <= 850px) {
+  .explore .modes {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .explore .heading a {
+    padding-inline: 12px;
+  }
+}

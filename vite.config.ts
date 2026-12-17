@@ -16,6 +16,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          lessons: ['src/entities/library/model/lessons.ts'],
           validation: ['zod'],
           forms: ['react-hook-form', '@hookform/resolvers/zod'],
           navigation: ['react-router-dom'],

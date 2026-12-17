@@ -1,3 +1,4 @@
+import { isBook } from '@/entities/library/model/textbooks'
 import { Button as Action } from '@base-ui/react/button'
 import { Toggle } from '@base-ui/react/toggle'
 import { Progress } from '@/shared/ui/progress'
@@ -13,6 +14,7 @@ import './quiz.css'
 
 export function Quiz(props: QuizProps) {
   const c = useQuiz(props)
+  const filterLabel = isBook(c.deck) ? 'Урок' : c.deck === 'collection' ? 'Коллекция' : 'Отбор материала'
   const { current: q, round, mode, choice, missed } = c
   return (
     <section className="quiz">
@@ -59,12 +61,16 @@ export function Quiz(props: QuizProps) {
               </div>
               {(c.filters.length > 0 || c.deck === 'collection') && (
                 <div className="field">
-                  {c.deck === 'collection' ? 'Коллекция' : 'Отбор материала'}
+                  {filterLabel}
                   <Select
-                    label={c.deck === 'collection' ? 'Коллекция' : 'Отбор материала'}
+                    label={filterLabel}
                     value={c.filter}
                     onChange={(v) => c.change('filter', v)}
-                    items={c.deck === 'collection' ? c.filters : [{ value: '', label: 'Все' }, ...c.filters]}
+                    items={
+                      c.deck === 'collection'
+                        ? c.filters
+                        : [{ value: '', label: isBook(c.deck) ? 'Все уроки' : 'Все' }, ...c.filters]
+                    }
                   />
                 </div>
               )}

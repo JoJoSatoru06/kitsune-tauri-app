@@ -1,3 +1,4 @@
+import { includeBookWords, includeBookSenses, includeBookReadings } from '../model/textbooks'
 import type { Characters, Catalog, Words } from '../model/lookup'
 import type { ExampleMap, Lexicon } from '../model/study'
 
@@ -17,9 +18,13 @@ const cache = new Map<DictionaryPath, Promise<unknown>>()
 export function loadDictionary<Path extends DictionaryPath>(path: Path): Promise<Sources[Path]> {
   let request = cache.get(path)
   if (!request) {
-    request = fetch(path).then((response) => {
+    request = fetch(path).then(async (response) => {
       if (!response.ok) throw Error('Справочник недоступен')
-      return response.json() as Promise<unknown>
+      const contents: unknown = await response.json()
+      if (path === '/index.json') return includeBookWords(contents as Catalog)
+      if (path === '/words.json') return includeBookReadings(contents as Words)
+      if (path === '/lexicon.json') return includeBookSenses(contents as Lexicon)
+      return contents
     })
     cache.set(path, request)
     void request.catch(() => cache.delete(path))

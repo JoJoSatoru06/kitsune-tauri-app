@@ -1,3 +1,4 @@
+import { books, bookItems, isBook } from '../../../entities/library/model/textbooks.ts'
 import { normalize, type Library, type Mode } from '../../../entities/library/model/model.ts'
 import {
   gradeName,
@@ -35,6 +36,7 @@ export const decks = {
   kanji: 'Кандзи из каталога',
   word: 'Слова из каталога',
   talk: 'Для общения',
+  ...books,
 }
 export type Deck = keyof typeof decks
 export type Selection = { deck: Deck; kind: Mode; filter: string; mode: QuizMode }
@@ -47,6 +49,7 @@ export function itemsFor(
   data: Reference,
   index: Catalog,
 ): StudyItem[] {
+  if (isBook(deck)) return bookItems(data, deck, filter)
   const type = mode === 'on' || mode === 'kun' ? 'kanji' : kind
   if (deck === 'kanji')
     return index.kanji

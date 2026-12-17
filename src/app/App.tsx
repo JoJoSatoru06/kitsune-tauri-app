@@ -51,6 +51,7 @@ export default function App() {
 function Workspace(store: Store) {
   const w = useWorkspace(store)
   const { library, dialogs, actions, route } = w
+  const catalog = <Explore cards={library.cards} open={dialogs.open} add={dialogs.add} />
   const dictionary = (
     <Dictionary
       key={route.collection || String(route.favorite)}
@@ -85,10 +86,8 @@ function Workspace(store: Store) {
               library.collections.includes(route.collection) ? dictionary : <Navigate replace to="/" />
             }
           />
-          <Route
-            path="/catalog"
-            element={<Explore cards={library.cards} open={dialogs.open} add={dialogs.add} />}
-          />
+          <Route path="/catalog" element={catalog} />
+          <Route path="/books" element={catalog} />
           <Route path="/kana" element={<Kana progress={library.kana} record={actions.recordKana} />} />
           <Route
             path="/grammar/*"

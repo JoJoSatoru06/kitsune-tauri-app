@@ -1,9 +1,10 @@
+import { bookEntries, isBook } from '@/entities/library/model/textbooks'
 import { useMemo } from 'react'
 import { useCatalogRoute } from './useCatalogRoute'
 import type { Card } from '@/entities/library/model/model'
 import { talk, type Target, type Seed } from '@/entities/library/model/study'
 import { useCatalogIndex, useReference } from '@/entities/library/hooks/useReadings'
-import { catalogPage, catalogRows, searchCatalog } from '../model/catalog'
+import { catalogKind, catalogPage, catalogRows, searchCatalog } from '../model/catalog'
 
 export type CatalogProps = {
   cards: Card[]
@@ -14,7 +15,7 @@ export type CatalogProps = {
 export function useCatalog({ cards, open, add }: CatalogProps) {
   const route = useCatalogRoute()
   const { section, topic, query, selected } = route
-  const kind = section === 'kanji' ? 'kanji' : 'word'
+  const kind = catalogKind(section)
   const index = useCatalogIndex()
   const data = useReference(kind)
   const inputs = kind === 'kanji' ? [index, data.kanji, data.meanings] : [index, data.words]
@@ -39,10 +40,19 @@ export function useCatalog({ cards, open, add }: CatalogProps) {
   return {
     ...route,
     ...catalogPage(matches, route.page),
-    count: { talk: talk.length, kanji: index?.kanji.length, word: index?.words.length },
+    quizLink: isBook(section)
+      ? '/quiz?' + new URLSearchParams({ deck: section, filter: topic }).toString()
+      : '',
+    count: {
+      basic: bookEntries('basic').length,
+      minna: bookEntries('minna').length,
+      talk: talk.length,
+      kanji: index?.kanji.length,
+      word: index?.words.length,
+    },
     failed: inputs.includes(null),
     loading: inputs.includes(undefined),
-    entry: selected ? rows.find((row) => row.item.text === selected)?.item : undefined,
+    entry: selected ? rows.find((row) => row.id === selected)?.item : undefined,
     existing,
     choose,
   }

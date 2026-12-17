@@ -11,6 +11,7 @@ export type Sense = {
   parts: Part[]
   group?: string
   spelling?: string
+  textbook?: boolean
   authored?: boolean
   alternativeReadings?: string[]
 }
@@ -134,6 +135,7 @@ function models({ text, reading, meaning }: StudyItem, sense?: Sense): Example[]
   return patterns.map(([text, meaning]) => ({ text, meaning, model: true }))
 }
 export function examplesFor(item: StudyItem, source: ExampleMap, sense?: Sense) {
+  if (sense?.textbook) return models(item, sense)
   const found = source[item.text] ?? source[item.text.normalize('NFKC')]
   const rows: Example[] = Array.isArray(found)
     ? found.filter(

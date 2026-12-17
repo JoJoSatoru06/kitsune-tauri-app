@@ -122,11 +122,13 @@ export function StudyBody({ state: s }: { state: StudyState }) {
       )}
       <p className="study-source">
         {isWord
-          ? current?.id
-            ? 'JMdict · № ' + current.id + (current.authored ? ' · перевод Kitsune' : ' · русский раздел')
-            : current
-              ? 'Разговорная подборка Kitsune'
-              : 'Личная запись'
+          ? current?.textbook
+            ? 'Minna no Nihongo I · перевод Kitsune'
+            : current?.id
+              ? 'JMdict · № ' + current.id + (current.authored ? ' · перевод Kitsune' : ' · русский раздел')
+              : current
+                ? 'Разговорная подборка Kitsune'
+                : 'Личная запись'
           : s.strokes
             ? 'KANJIDIC2 · ' + s.strokes + ' черт' + (reference.meaning ? ' · перевод Kitsune' : '')
             : 'Личная запись'}

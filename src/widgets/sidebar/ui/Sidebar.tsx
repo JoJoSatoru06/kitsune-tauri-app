@@ -2,6 +2,7 @@ import { Button as Action } from '@base-ui/react/button'
 import { Link, NavLink } from 'react-router-dom'
 import {
   BookOpen,
+  BookMarked,
   Bookmark,
   Folder,
   Languages,
@@ -28,6 +29,7 @@ interface SidebarProps {
 const links = [
   ['/', 'Словарь', BookOpen],
   ['/catalog', 'Каталог', LibraryBig],
+  ['/books', 'Учебники', BookMarked],
   ['/kana', 'Азбуки', Languages],
   ['/grammar', 'Грамматика', GraduationCap],
   ['/quiz', 'Тесты', ListChecks],

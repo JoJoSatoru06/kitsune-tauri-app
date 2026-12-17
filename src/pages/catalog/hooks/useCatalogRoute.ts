@@ -1,7 +1,8 @@
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { catalogOptions, type Section } from '../model/catalog'
 
 export function useCatalogRoute() {
+  const textbooks = useLocation().pathname === '/books'
   const [params, setParams] = useSearchParams()
   function change(key: string, value: string, replace = false) {
     const next = key === 'tab' ? new URLSearchParams() : new URLSearchParams(params)
@@ -14,7 +15,8 @@ export function useCatalogRoute() {
   }
 
   return {
-    ...catalogOptions(params),
+    textbooks,
+    ...catalogOptions(params, textbooks),
     selected: params.get('id'),
     page: params.get('page'),
     close: () => change('id', '', true),
