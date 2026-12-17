@@ -74,7 +74,8 @@ jobs:
       matrix:
         include:
           - platform: macOS
-            runner: macos-latest
+            # If one hosted pool is full, a rerun uses the other architecture. Both build a universal app.
+            runner: ${{ github.run_attempt == 1 && 'macos-26-intel' || 'macos-latest' }}
           - platform: Windows
             runner: windows-latest
     env:
