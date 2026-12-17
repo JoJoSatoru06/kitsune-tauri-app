@@ -1,0 +1,10 @@
+.build/
+**/*.app/
+node_modules/
+dist/
+src-tauri/{gen,target}/
+public/
+licenses/
+scripts/data/
+package-lock.json
+design/

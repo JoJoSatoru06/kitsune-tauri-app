@@ -1,0 +1,407 @@
+.kana-page .tabs .select-trigger {
+  width: 213px;
+  max-width: 46%;
+  margin-bottom: 12px;
+}
+
+.kana-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 30%, 326px);
+  align-items: start;
+  gap: clamp(20px, 2.5vw, 42px);
+}
+
+.kana-meter,
+.kana-feedback {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--label);
+  font-size: 14px;
+}
+
+.kana-meter {
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kana-meter > span {
+  white-space: nowrap;
+}
+
+.kana-meter .progress-meter {
+  flex: 1;
+  min-width: 0;
+}
+
+.kana-chart,
+.kana-row {
+  display: grid;
+  gap: 10px;
+}
+
+.kana-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.kana-row.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kana-row:not(.trio):nth-child(8) button:nth-child(2) {
+  grid-column: 3;
+}
+
+.kana-row:not(.trio):nth-child(8) button:nth-child(3),
+.kana-row:not(.trio):nth-child(10) button:nth-child(2) {
+  grid-column: 5;
+}
+
+.kana-row button,
+.kana-detail {
+  background: var(--color-background);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 2px 3px #32281205,
+    0 1px 1px #32281204;
+}
+
+.kana-row button {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 86px;
+}
+
+.kana-row [lang='ja'] {
+  font: 600 35px/1.3 var(--mincho);
+  color: var(--color-foreground);
+}
+
+.kana-row button:hover {
+  border-color: var(--red-border);
+}
+
+.kana-row button[aria-pressed='true'] {
+  background: var(--highlight);
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow: inset 0 0 0 0.4px var(--red);
+}
+
+.kana-row [aria-pressed='true'] [lang='ja'] {
+  color: inherit;
+}
+
+.kana-row svg {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  color: var(--success);
+  stroke-width: 2.5;
+}
+
+.kana-detail {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: calc(24px + var(--bar, 0px));
+  text-align: center;
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.kana-guide {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.35;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font: 600 clamp(78px, 7vw, 100px)/1.2 var(--mincho);
+  isolation: isolate;
+}
+
+.kana-guide::before,
+.kana-guide::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-color: var(--color-input);
+  border-style: dashed;
+}
+
+.kana-guide::before {
+  top: 50%;
+  width: 100%;
+  border-top-width: 1px;
+}
+
+.kana-guide::after {
+  left: 50%;
+  height: 100%;
+  border-left-width: 1px;
+}
+
+.kana-pair,
+.kana-example {
+  display: grid;
+  gap: 4px;
+  color: var(--label);
+  font-size: 14px;
+}
+
+.kana-pair strong {
+  color: var(--red);
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.kana-pair [lang='ja'] {
+  color: var(--color-foreground);
+  font-size: 17px;
+}
+
+.kana-example {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+
+.kana-example [lang='ja'] {
+  color: var(--color-foreground);
+  font-size: 21px;
+}
+
+.kana-score {
+  color: var(--label);
+  font-size: 13px;
+}
+
+.kana-detail [data-slot='button'] {
+  width: 100%;
+  min-height: 40px;
+}
+
+.kana-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.kana-options [data-slot='button'] {
+  font-size: 20px;
+  font-weight: 500;
+  height: 56px;
+}
+
+.kana-options .right:disabled {
+  opacity: 1;
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.kana-options .wrong:disabled {
+  opacity: 1;
+  background: var(--tint);
+  color: var(--red);
+  border-color: var(--red-border);
+}
+
+.kana-feedback {
+  justify-content: center;
+  min-height: 40px;
+}
+
+.kana-feedback [data-slot] {
+  margin-left: auto;
+}
+
+@media (width <= 1000px) {
+  .kana-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .kana-detail {
+    grid-row: 1;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px;
+    z-index: 1;
+    top: 6px;
+    box-shadow: 0 2px 12px #4735220a;
+  }
+
+  .kana-guide {
+    flex-shrink: 0;
+    width: 100px;
+    font-size: 42px;
+  }
+
+  .kana-pair,
+  .kana-example {
+    text-align: left;
+  }
+
+  .kana-example {
+    padding: 0;
+    border-top: 0;
+    width: auto;
+  }
+
+  .kana-score {
+    display: none;
+  }
+
+  .kana-detail [data-slot='button'] {
+    width: auto;
+  }
+
+  .kana-row button {
+    scroll-margin-block-start: 130px;
+  }
+}
+
+@media (width <= 620px) {
+  .kana-page .tabs {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .kana-page .tabs .select-trigger {
+    width: 100%;
+    max-width: none;
+    margin: 4px 0;
+  }
+
+  .kana-detail {
+    display: grid;
+    grid-template-columns: minmax(64px, 25%) auto 1fr;
+    gap: 8px 12px;
+    padding: 10px;
+  }
+
+  .kana-guide {
+    width: 100%;
+    font-size: clamp(28px, 8vw, 40px);
+    aspect-ratio: 1.15;
+  }
+
+  .kana-pair,
+  .kana-example {
+    font-size: 12px;
+    gap: 2px;
+  }
+
+  .kana-pair strong {
+    font-size: 19px;
+  }
+
+  .kana-example {
+    margin-left: auto;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .kana-example [lang='ja'] {
+    font-size: 16px;
+  }
+
+  .kana-detail [data-slot='button'] {
+    grid-column: 1/-1;
+    min-height: 34px;
+  }
+
+  .kana-meter {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .kana-chart,
+  .kana-row {
+    gap: 6px;
+  }
+
+  .kana-row button {
+    font-size: 13px;
+    min-height: 70px;
+    border-radius: 10px;
+    scroll-margin-block-start: 190px;
+  }
+
+  .kana-row [lang='ja'] {
+    font-size: 28px;
+  }
+
+  .kana-row svg {
+    top: 3px;
+    right: 3px;
+    width: 10px;
+  }
+
+  .kana-feedback {
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+
+@media (height <= 500px) {
+  .kana-detail {
+    position: static;
+  }
+}
+
+.kana-example small {
+  color: var(--label);
+  font-size: 12px;
+}
+
+@media (height <= 640px) {
+  .kana-exercise.study-panel {
+    gap: 12px;
+    margin-top: 20px;
+    padding: 18px;
+  }
+
+  .kana-exercise .hero-char {
+    font-size: 58px;
+    margin-top: 6px;
+  }
+
+  .kana-options [data-slot='button'] {
+    height: 46px;
+  }
+}
+
+.kana-training {
+  display: flex;
+  gap: 10px;
+}
+
+@media (width <= 590px) {
+  .kana-page .heading {
+    flex-wrap: wrap;
+  }
+
+  .kana-training {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .kana-training [data-slot='button'] {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}

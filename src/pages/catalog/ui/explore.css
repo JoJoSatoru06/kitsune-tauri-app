@@ -1,0 +1,151 @@
+.catalog-intro {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.explore .tools {
+  margin-top: 0;
+}
+
+.explore .select-trigger {
+  width: min(255px, 44%);
+  height: 43px;
+  border-radius: 10px;
+}
+
+.explore .tabs {
+  margin-top: 24px;
+}
+
+.pager {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-block: 16px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.pager span {
+  margin-right: auto;
+}
+
+.pager button {
+  width: 32px;
+  height: 30px;
+}
+
+.catalog-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(345px, 100%), 1fr));
+  gap: 12px;
+}
+
+.catalog-items article {
+  padding: 15px 16px 15px 19px;
+  background: var(--color-background);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 3px #30241a03;
+}
+
+.catalog-items article:hover {
+  border-color: var(--hover-border);
+}
+
+.catalog-name {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  min-height: 77px;
+  min-width: 0;
+  gap: 3px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  align-self: stretch;
+}
+
+.catalog-name strong {
+  font: 600 25px/1.45 var(--mincho);
+}
+
+.catalog-name small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.catalog-name span {
+  font-size: 14px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.catalog-add {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--label);
+}
+
+.catalog-add.owned {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: transparent;
+}
+
+.catalog-add:hover {
+  background: var(--sidebar);
+  color: var(--red);
+}
+
+@media (width <= 600px) {
+  .explore .tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .explore .tools .select-trigger {
+    width: 100%;
+  }
+
+  .explore .modes {
+    gap: 12px;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .explore .modes button {
+    font-size: 13px;
+  }
+
+  .explore .modes span {
+    display: none;
+  }
+
+  .catalog-items article {
+    padding-inline: 13px;
+  }
+}
+
+.catalog-name b {
+  font-weight: 550;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--color-secondary-foreground);
+  margin-top: 3px;
+}
+
+.catalog-name:hover strong {
+  color: var(--red);
+}

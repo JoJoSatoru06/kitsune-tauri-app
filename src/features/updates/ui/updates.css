@@ -1,0 +1,29 @@
+.update-notice {
+  position: fixed;
+  inset: auto 18px 18px auto;
+  z-index: 25;
+  width: min(390px, calc(100vw - 36px));
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 18px;
+  background: var(--color-background);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 6px 36px rgb(0 0 0 / 14%);
+  font-size: 15px;
+}
+
+.update-notice > svg {
+  color: var(--red);
+}
+
+.update-notice p {
+  margin-block: 4px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  max-height: 5.5em;
+  overflow-y: auto;
+}

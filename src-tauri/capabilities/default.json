@@ -1,0 +1,11 @@
+{
+  "identifier": "main",
+  "description": "Основное окно словаря",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-theme",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize"
+  ]
+}
