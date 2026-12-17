@@ -44,8 +44,10 @@
 
 ## Быстрый старт
 
-- **macOS на Apple Silicon** — откройте `Kitsune.app`. Локальная сборка подписана ad hoc, без нотариального заверения Apple.
-- **Windows x64** — запустите `Kitsune_0.4.0_x64-setup.exe`. Установщик использует WebView2. Локальная сборка без цифровой подписи.
+Готовые версии появятся в [GitHub Releases](https://github.com/JoJoSatoru06/kitsune-tauri-app/releases) после слияния PR в `main`. Пакеты отдельных сборок доступны в [GitHub Actions](https://github.com/JoJoSatoru06/kitsune-tauri-app/actions/workflows/release.yml). [Как устроен выпуск](docs/development.md#как-работает-выпуск).
+
+- **macOS** — распакуйте архив `Kitsune_…_universal.app.zip` для Apple Silicon и Intel и откройте `Kitsune.app`. Подпись ad hoc, без нотариального заверения Apple.
+- **Windows x64** — запустите `Kitsune_…_x64-setup.exe`. Установщик использует WebView2 и не имеет цифровой подписи издателя.
 - **Из исходников** — подготовьте [окружение для своей ОС](docs/development.md), затем выполните команды в папке проекта.
 
 ```sh

@@ -1,0 +1,156 @@
+name: Kitsune desktop
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kitsune-release-main
+  queue: max
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - name: Check Python tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ruff"
+          "$RUNNER_TEMP/ruff/bin/python" -m pip install ruff==0.17.7
+          PATH="$RUNNER_TEMP/ruff/bin:$PATH" npm run lint:python
+      - name: Determine release version and check for a merged PR
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish=false
+          version=$(node scripts/release-version.mjs next)
+          tag=$(git tag --points-at HEAD | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
+          if [[ -n "$tag" ]]; then
+            version=${tag#v}
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            publish=true
+          else
+            # This also handles squash, rebase and PRs from forks without running unmerged code.
+            prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
+            if jq -e 'any(.[]; .merged_at != null and .base.ref == "main" and .merge_commit_sha == env.GITHUB_SHA)' <<< "$prs" > /dev/null; then
+              publish=true
+              version=$(node scripts/release-version.mjs next --merged)
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macOS
+            runner: macos-latest
+          - platform: Windows
+            runner: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Set the same version for Tauri, Rust and the UI
+        shell: bash
+        run: node scripts/release-version.mjs apply "$VERSION"
+      - run: rustup default stable
+      - name: Package macOS for Apple Silicon and Intel
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npm run bundle -- --target universal-apple-darwin --bundles app
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/Kitsune.app
+          lipo "$app/Contents/MacOS/kitsune" -verify_arch arm64 x86_64
+          codesign --force --sign - --timestamp=none "$app"
+          codesign --verify --strict "$app"
+          mkdir artifacts
+          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/Kitsune_${VERSION}_universal.app.zip"
+      - name: Package Windows x64 with NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run bundle:windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*-setup.exe' -File)
+          if ($files.Count -ne 1) { throw 'Expected exactly one NSIS installer' }
+          New-Item -ItemType Directory -Path artifacts
+          Copy-Item $files[0].FullName "artifacts/Kitsune_${env:VERSION}_x64-setup.exe"
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --release --locked
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Kitsune-${{ matrix.platform }}
+          path: artifacts/*
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  release:
+    needs: [prepare, build]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: Kitsune-*
+          merge-multiple: true
+          path: artifacts
+      - name: Publish both packages and checksums
+        working-directory: artifacts
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mac="Kitsune_${VERSION}_universal.app.zip"
+          win="Kitsune_${VERSION}_x64-setup.exe"
+          test -s "$mac"
+          test -s "$win"
+          unzip -tq "$mac"
+          sha256sum "$mac" "$win" > SHA256SUMS.txt
+          gh release create "v$VERSION" "$mac" "$win" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Kitsune $VERSION" --generate-notes --latest
